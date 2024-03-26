@@ -141,6 +141,7 @@ class UNet(L.LightningModule):
             on_epoch = False,
             prog_bar = True
         )
+        self.log("val_loss", dice_loss_value)
         # display only one image in tensorboard
         sample_imgs = x[:1]
         
@@ -149,7 +150,6 @@ class UNet(L.LightningModule):
 
         grid_pred = torchvision.utils.make_grid(postprocess_during_training( x_hat[:1]))
         self.logger.experiment.add_image('val_pred', grid_pred, self.global_step)
-        return dice_loss_value
 
     def configure_optimizers(self):
         optimizer = optim.Adam(self.parameters(), lr=self.lr)

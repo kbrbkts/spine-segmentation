@@ -1,4 +1,7 @@
 todos.txt
 .DS_Store
 xraydata
-
+mixeddata
+__pycache__
+tb_logs
+.ipynb_checkpoints
