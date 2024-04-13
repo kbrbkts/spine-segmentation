@@ -47,8 +47,8 @@ def preprocess_labels(img: torch.tensor):
     return transform(img)
 
 def postprocess(img: torch.tensor):
-    img = img.cpu().numpy()  
-    img = np.squeeze(img)  
+    img = img.cpu().numpy()  # send to cpu and transform to numpy.ndarray
+    img = np.squeeze(img)  # remove batch dim and channel dim -> [H, W]
     img = np.where(img < 0.5, 0, 255)
     return img
 
