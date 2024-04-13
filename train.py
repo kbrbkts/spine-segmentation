@@ -35,10 +35,10 @@ if __name__ == "__main__":
 
     logger = TensorBoardLogger(LOGS_DIR, name=EXPT_NAME)
 
-    xray_dataset_training = XRayDataset(pathlib.Path.cwd() / "mixeddata",
+    xray_dataset_training = XRayDataset(pathlib.Path.cwd() / "poly",
                                data_processing.preprocess_inputs,
                                data_processing.preprocess_labels)
-    xray_dataset_validation = XRayDataset(pathlib.Path.cwd() / "mixeddata" / "validation",
+    xray_dataset_validation = XRayDataset(pathlib.Path.cwd() / "poly" / "validation",
                                data_processing.preprocess_inputs,
                                data_processing.preprocess_labels)
     
@@ -51,16 +51,12 @@ if __name__ == "__main__":
     val_dataloader = DataLoader(xray_dataset_validation, batch_size=1, shuffle=False)
 
     model = UNet(lr=args.lr)
-
-    checkpoint_callback = ModelCheckpoint(save_top_k=2, monitor="val_loss")
     
-    trainer = L.Trainer(default_root_dir=CKPT_DIR,
-                    logger=logger,
-                    callbacks=[TQDMProgressBar(refresh_rate=10),
-                               checkpoint_callback,
-                               EarlyStopping(monitor="val_loss", mode="min")],
+    trainer = L.Trainer(logger=logger,
+                    callbacks=[TQDMProgressBar(refresh_rate=10)],
                     max_epochs=args.max_epochs,
                     log_every_n_steps=1)
     trainer.fit(model,
             train_dataloader,
             val_dataloader)
+    trainer.save_checkpoint("./checkpoints/" + EXPT_NAME + "-epochs:" + str(args.max_epochs) +  ".ckpt")

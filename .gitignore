@@ -5,3 +5,11 @@ mixeddata
 __pycache__
 tb_logs
 .ipynb_checkpoints
+centroid
+DICOM
+poly
+poly_balgrist
+poly_spineweb
+poly_output
+.virtual_documents
+ckp

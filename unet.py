@@ -8,6 +8,7 @@ from torch.nn import functional as F
 import torchvision
 from data_processing import postprocess_during_training
 from loss import DiceLoss
+    
 
 class UNet(L.LightningModule):
     def __init__(self, in_channels=3, out_channels=1, init_features=32, lr=1e-4):
@@ -51,7 +52,7 @@ class UNet(L.LightningModule):
 
         self.dice_loss = DiceLoss()
 
-        
+   
 
     def forward(self, x):
         enc1 = self.encoder1(x)
@@ -121,7 +122,7 @@ class UNet(L.LightningModule):
             on_epoch = False,
             prog_bar = True
         )
-        # display only one image in tensorboard
+        
         grid_pred = torchvision.utils.make_grid(postprocess_during_training(x_hat[:1]))
         self.logger.experiment.add_image('training_pred', grid_pred, self.global_step)
         
@@ -158,3 +159,5 @@ class UNet(L.LightningModule):
     def predict_step(self, batch, batch_idx, dataloader_idx=0):
         inputs, _ = batch
         return self(inputs)
+
+#model = UNet.load_from_checkpoint( "/Users/kubra/Desktop/thesis/code/spine-segmentation/epoch=150-step=302.ckpt")  

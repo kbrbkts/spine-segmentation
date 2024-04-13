@@ -27,6 +27,7 @@ def preprocess_inputs(img: torch.tensor):
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=8)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
+        #transforms.functional.adjust_contrast(img, contrast_factor = 2),
         transforms.Grayscale(num_output_channels=3),
         transforms.ToTensor()
     ])
@@ -46,8 +47,8 @@ def preprocess_labels(img: torch.tensor):
     return transform(img)
 
 def postprocess(img: torch.tensor):
-    img = img.cpu().numpy()  # send to cpu and transform to numpy.ndarray
-    img = np.squeeze(img)  # remove batch dim and channel dim -> [H, W]
+    img = img.cpu().numpy()  
+    img = np.squeeze(img)  
     img = np.where(img < 0.5, 0, 255)
     return img
 

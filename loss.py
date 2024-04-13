@@ -22,3 +22,22 @@ class DiceLoss(nn.Module):
         loss = 1 - num / den
 
         return loss.mean() + BCE
+
+
+class BCE(nn.Module):
+
+    def __init__(self):
+        super().__init__()
+
+    def forward(self, y_pred, y_true):
+        
+        assert y_pred.shape[0] == y_true.shape[0], "predict & target batch size don't match"
+        y_pred = y_pred.contiguous().view(y_pred.shape[0], -1)
+        y_true = y_true.contiguous().view(y_true.shape[0], -1)
+
+
+        BCE = F.binary_cross_entropy(y_pred, y_true, reduction='mean')
+
+        return BCE 
+
+        
