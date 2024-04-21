@@ -2,10 +2,10 @@ import torch
 import torch.nn as nn
 from torch.nn import functional as F
 
-class DiceLoss(nn.Module):
+class Loss(nn.Module):
 
     def __init__(self):
-        super(DiceLoss, self).__init__()
+        super(Loss, self).__init__()
         self.smooth = 1.0
         
     def forward(self, y_pred, y_true):

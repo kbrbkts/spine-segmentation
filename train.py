@@ -16,6 +16,7 @@ import worker_seed
 import argparse
 from lightning.pytorch.callbacks import ModelCheckpoint
 from lightning.pytorch.callbacks.early_stopping import EarlyStopping
+import loss
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Python script to train UNet for spine segmentation")
@@ -23,9 +24,18 @@ if __name__ == "__main__":
     parser.add_argument("--lr", type=float, default=1e-4, help="The learning rate.")
     parser.add_argument("--max_epochs", type=int, default=50, help="The number of maximum epochs.")
     parser.add_argument("--batch_size", type=int, default=8, help="The batch size.")
+    parser.add_argument("--loss", type=str, default="Loss", help="The loss function.")
+
+    
     
     args = parser.parse_args()
-
+    
+    if args.loss == "BCE":
+        loss = loss.BCE()
+    else:
+        loss = loss.Loss()
+        
+        
     g = torch.Generator()
     g.manual_seed(0)
     
@@ -50,7 +60,7 @@ if __name__ == "__main__":
                                   generator=g,)
     val_dataloader = DataLoader(xray_dataset_validation, batch_size=1, shuffle=False)
 
-    model = UNet(lr=args.lr)
+    model = UNet(lr=args.lr, loss=loss)
     
     trainer = L.Trainer(logger=logger,
                     callbacks=[TQDMProgressBar(refresh_rate=10)],

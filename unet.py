@@ -7,11 +7,11 @@ import lightning as L
 from torch.nn import functional as F
 import torchvision
 from data_processing import postprocess_during_training
-from loss import DiceLoss
+import loss
 
 
 class UNet(L.LightningModule):
-    def __init__(self, in_channels=3, out_channels=1, init_features=32, lr=1e-4):
+    def __init__(self, loss="Loss", in_channels=3, out_channels=1, init_features=32, lr=1e-4):
         super().__init__()
 
         features = init_features
@@ -50,7 +50,7 @@ class UNet(L.LightningModule):
 
         self.lr = lr
 
-        self.dice_loss = DiceLoss()
+        self.loss = loss
 
         
 
@@ -112,37 +112,37 @@ class UNet(L.LightningModule):
         
         x, y = batch
         x_hat = self.forward(x)
-        dice_loss_value = self.dice_loss.forward(x_hat, y)
+        loss_value = self.loss.forward(x_hat, y)
         
         self.log_dict(
             {
-                "train_loss_step": dice_loss_value
+                "train_loss_step": loss_value
             },
             on_step = True,
             on_epoch = False,
             prog_bar = True
         )
-        # display only one image in tensorboard
+        # with this I display only one image in tensorboard
         grid_pred = torchvision.utils.make_grid(postprocess_during_training(x_hat[:1]))
         self.logger.experiment.add_image('training_pred', grid_pred, self.global_step)
         
-        self.training_step_outputs.append(dice_loss_value)
-        return dice_loss_value
+        self.training_step_outputs.append(loss_value)
+        return loss_value
     
     def validation_step(self, batch, batch_idx):
         x, y = batch
         x_hat = self.forward(x)
-        dice_loss_value = self.dice_loss.forward(x_hat, y)
+        loss_value = self.loss.forward(x_hat, y)
         
         self.log_dict(
             {
-                "val_loss_step": dice_loss_value
+                "val_loss_step": loss_value
             },
             on_step = True,
             on_epoch = False,
             prog_bar = True
         )
-        self.log("val_loss", dice_loss_value)
+        self.log("val_loss", loss_value)
         # display only one image in tensorboard
         sample_imgs = x[:1]
         

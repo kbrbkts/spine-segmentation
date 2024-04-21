@@ -7,9 +7,7 @@ import posixpath
 
 class XRayDataset(Dataset):
     def __init__(self, data_path: pathlib.Path, transform_inputs, transform_labels):
-        # create:
-        # - an array with all images from the directory 'img_dir'
-        # - another array will all labels
+       
         self.images = []
         self.labels = []
 
@@ -25,5 +23,4 @@ class XRayDataset(Dataset):
         return len(self.images)
 
     def __getitem__(self, idx):
-      # get the image and the label from the array at index 'idx'.
         return self.images[idx], self.labels[idx]

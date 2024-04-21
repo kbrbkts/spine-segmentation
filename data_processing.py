@@ -2,6 +2,8 @@ import torch
 from skimage.util import img_as_ubyte
 import numpy as np
 from torchvision import transforms
+from torchvision.transforms import v2
+
 
 def crop_bottom(img, percent):
   """
@@ -19,6 +21,13 @@ def crop_bottom(img, percent):
   bbox = (0, 0, img.width, height - crop_height)
   return img.crop(bbox)
 
+def call_contrast(img):
+    
+    return transforms.functional.adjust_contrast(img, contrast_factor = 2)
+    
+    
+
+
 def preprocess_inputs(img: torch.tensor):
     transform = transforms.Compose([
         transforms.ToPILImage(),
@@ -27,7 +36,7 @@ def preprocess_inputs(img: torch.tensor):
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=8)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
-        #transforms.functional.adjust_contrast(img, contrast_factor = 2),
+        transforms.Lambda(call_contrast),
         transforms.Grayscale(num_output_channels=3),
         transforms.ToTensor()
     ])
@@ -38,7 +47,7 @@ def preprocess_labels(img: torch.tensor):
         transforms.ToPILImage(),
         #transforms.Lambda(lambda img: crop_bottom(img, 0.02)),
         transforms.Resize((512, 512)),
-        # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=8)),
+        #transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=8)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
         transforms.Grayscale(num_output_channels=1),
@@ -47,10 +56,12 @@ def preprocess_labels(img: torch.tensor):
     return transform(img)
 
 def postprocess(img: torch.tensor):
-    img = img.cpu().numpy()  # send to cpu and transform to numpy.ndarray
-    img = np.squeeze(img)  # remove batch dim and channel dim -> [H, W]
+    img = img.cpu().numpy()  
+    img = np.squeeze(img)  
     img = np.where(img < 0.5, 0, 255)
     return img
+
+                        
 
 def postprocess_during_training(img: torch.tensor):
     img = img.squeeze()
