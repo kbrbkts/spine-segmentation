@@ -32,11 +32,11 @@ def preprocess_inputs(img: torch.tensor):
     transform = transforms.Compose([
         transforms.ToPILImage(),
         #transforms.Lambda(lambda img: crop_bottom(img, 0.02)),
-        transforms.Resize((512, 512)),
+        transforms.Resize((1024, 1024)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=8)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
-        transforms.Lambda(call_contrast),
+        #transforms.Lambda(call_contrast),
         transforms.Grayscale(num_output_channels=3),
         transforms.ToTensor()
     ])
@@ -46,7 +46,7 @@ def preprocess_labels(img: torch.tensor):
     transform = transforms.Compose([
         transforms.ToPILImage(),
         #transforms.Lambda(lambda img: crop_bottom(img, 0.02)),
-        transforms.Resize((512, 512)),
+        transforms.Resize((1024, 1024)),
         #transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=8)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),

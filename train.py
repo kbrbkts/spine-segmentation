@@ -36,8 +36,8 @@ if __name__ == "__main__":
         loss = loss.Loss()
         
         
-    g = torch.Generator()
-    g.manual_seed(0)
+    # g = torch.Generator()
+    # g.manual_seed(0)
     
     LOGS_DIR = "./tb_logs"
     EXPT_NAME = args.expt_name
@@ -56,17 +56,22 @@ if __name__ == "__main__":
                                   batch_size=args.batch_size,
                                   shuffle=True,
                                   num_workers=7,
-                                  worker_init_fn=worker_seed.seed_worker,
-                                  generator=g,)
+                                  worker_init_fn=worker_seed.seed_worker)
+                                  # generator=g,)
     val_dataloader = DataLoader(xray_dataset_validation, batch_size=1, shuffle=False)
 
-    model = UNet(lr=args.lr, loss=loss)
+    model = UNet(loss=loss, lr=args.lr)
     
+    checkpoint_callback = ModelCheckpoint(dirpath="./checkpoints/" + EXPT_NAME + "/",
+                                          save_top_k=1,
+                                          monitor="dice_coeff",
+                                          mode="max")
+
     trainer = L.Trainer(logger=logger,
-                    callbacks=[TQDMProgressBar(refresh_rate=10)],
+                    callbacks=[TQDMProgressBar(refresh_rate=10), checkpoint_callback],
                     max_epochs=args.max_epochs,
                     log_every_n_steps=1)
     trainer.fit(model,
             train_dataloader,
             val_dataloader)
-    trainer.save_checkpoint("./checkpoints/" + EXPT_NAME + "-epochs:" + str(args.max_epochs) +  ".ckpt")
+    # trainer.save_checkpoint("./checkpoints/" + EXPT_NAME + "-epochs:" + str(args.max_epochs) +  ".ckpt")

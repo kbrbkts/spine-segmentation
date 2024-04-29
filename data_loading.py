@@ -18,6 +18,8 @@ class XRayDataset(Dataset):
                  self.labels.append(transform_labels(read_image(png_filename)))
              else:
                  self.images.append(transform_inputs(read_image(png_filename)))
+
+
         
     def __len__(self):
         return len(self.images)

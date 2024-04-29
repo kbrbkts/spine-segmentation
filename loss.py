@@ -23,7 +23,6 @@ class Loss(nn.Module):
 
         return loss.mean() + BCE
 
-
 class BCE(nn.Module):
 
     def __init__(self):

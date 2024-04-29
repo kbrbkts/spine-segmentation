@@ -8,6 +8,7 @@ from torch.nn import functional as F
 import torchvision
 from data_processing import postprocess_during_training
 import loss
+import metrics
 
 
 class UNet(L.LightningModule):
@@ -51,6 +52,8 @@ class UNet(L.LightningModule):
         self.lr = lr
 
         self.loss = loss
+
+        self.validation_metric = metrics.DiceCoefficient()
 
         
 
@@ -132,17 +135,17 @@ class UNet(L.LightningModule):
     def validation_step(self, batch, batch_idx):
         x, y = batch
         x_hat = self.forward(x)
-        loss_value = self.loss.forward(x_hat, y)
         
-        self.log_dict(
-            {
-                "val_loss_step": loss_value
-            },
-            on_step = True,
-            on_epoch = False,
-            prog_bar = True
-        )
+        loss_value = self.loss.forward(x_hat, y)
+
+        validation_metric_value = self.validation_metric.forward(x_hat, y)
+        
         self.log("val_loss", loss_value)
+        self.log("dice_coeff",
+                 validation_metric_value,
+                 on_epoch=True,
+                 prog_bar = True)
+        
         # display only one image in tensorboard
         sample_imgs = x[:1]
         
