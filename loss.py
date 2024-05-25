@@ -21,7 +21,10 @@ class Loss(nn.Module):
         
         loss = 1 - num / den
 
-        return loss.mean() + BCE
+        dice_loss = loss.mean()
+
+        return dice_loss, BCE, dice_loss + BCE
+
 
 class BCE(nn.Module):
 

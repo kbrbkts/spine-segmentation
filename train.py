@@ -1,5 +1,6 @@
-from torch.utils.data import DataLoader
+safrom torch.utils.data import DataLoader
 from unet import UNet
+from data_loading import sampledata
 from data_loading import XRayDataset
 import lightning as L
 import pathlib
@@ -25,6 +26,7 @@ if __name__ == "__main__":
     parser.add_argument("--max_epochs", type=int, default=50, help="The number of maximum epochs.")
     parser.add_argument("--batch_size", type=int, default=8, help="The batch size.")
     parser.add_argument("--loss", type=str, default="Loss", help="The loss function.")
+    parser.add_argument('--pretrained', action='store_true')
 
     
     
@@ -45,22 +47,27 @@ if __name__ == "__main__":
 
     logger = TensorBoardLogger(LOGS_DIR, name=EXPT_NAME)
 
-    xray_dataset_training = XRayDataset(pathlib.Path.cwd() / "poly",
+    xray_dataset_training = sampledata(pathlib.Path.cwd() / "poly")
+                           
+    xray_dataset_validation = XRayDataset2(pathlib.Path.cwd() / "poly" / "validation",
                                data_processing.preprocess_inputs,
                                data_processing.preprocess_labels)
-    xray_dataset_validation = XRayDataset(pathlib.Path.cwd() / "poly" / "validation",
-                               data_processing.preprocess_inputs,
-                               data_processing.preprocess_labels)
-    
+                              
     train_dataloader = DataLoader(xray_dataset_training,
                                   batch_size=args.batch_size,
                                   shuffle=True,
-                                  num_workers=7,
+                                  num_workers=8,
                                   worker_init_fn=worker_seed.seed_worker)
                                   # generator=g,)
     val_dataloader = DataLoader(xray_dataset_validation, batch_size=1, shuffle=False)
 
     model = UNet(loss=loss, lr=args.lr)
+    if args.pretrained:
+      state_dict = torch.load(
+        "/content/drive/MyDrive/thesis/pretrained/unet-e012d006.pt"
+      )
+      model.load_state_dict(state_dict)
+      print("Loaded!")
     
     checkpoint_callback = ModelCheckpoint(dirpath="./checkpoints/" + EXPT_NAME + "/",
                                           save_top_k=1,

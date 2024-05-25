@@ -12,7 +12,7 @@ import metrics
 
 
 class UNet(L.LightningModule):
-    def __init__(self, loss="Loss", in_channels=3, out_channels=1, init_features=32, lr=1e-4):
+    def __init__(self, loss, in_channels=3, out_channels=1, init_features=32, lr=1e-4):
         super().__init__()
 
         features = init_features
@@ -115,10 +115,12 @@ class UNet(L.LightningModule):
         
         x, y = batch
         x_hat = self.forward(x)
-        loss_value = self.loss.forward(x_hat, y)
+        dice_loss, BCE, loss_value = self.loss.forward(x_hat, y)
         
         self.log_dict(
             {
+                "train_BCE": BCE,
+                "train_dice_loss": dice_loss,
                 "train_loss_step": loss_value
             },
             on_step = True,
@@ -136,10 +138,12 @@ class UNet(L.LightningModule):
         x, y = batch
         x_hat = self.forward(x)
         
-        loss_value = self.loss.forward(x_hat, y)
+        dice_loss, BCE, loss_value = self.loss.forward(x_hat, y)
 
         validation_metric_value = self.validation_metric.forward(x_hat, y)
         
+        self.log("BCE", BCE)
+        self.log("dice_loss", dice_loss)
         self.log("val_loss", loss_value)
         self.log("dice_coeff",
                  validation_metric_value,
