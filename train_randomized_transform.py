@@ -1,6 +1,7 @@
 from torch.utils.data import DataLoader
 from unet import UNet
-from data_loading import XRayDataset, XRayDataset2
+from data_loading import RandomizedTransformXRayDataset
+from data_loading import XRayDataset
 import lightning as L
 import pathlib
 import torch
@@ -26,6 +27,7 @@ if __name__ == "__main__":
     parser.add_argument("--batch_size", type=int, default=8, help="The batch size.")
     parser.add_argument("--loss", type=str, default="Loss", help="The loss function.")
     parser.add_argument('--pretrained', action='store_true')
+
     
     
     args = parser.parse_args()
@@ -45,23 +47,19 @@ if __name__ == "__main__":
 
     logger = TensorBoardLogger(LOGS_DIR, name=EXPT_NAME)
 
-    xray_dataset_training = XRayDataset2(pathlib.Path.cwd() / "poly",
+    xray_dataset_training = RandomizedTransformXRayDataset(pathlib.Path.cwd() / "poly")
+                           
+    xray_dataset_validation = XRayDataset(pathlib.Path.cwd() / "poly" / "validation",
                                data_processing.preprocess_inputs,
                                data_processing.preprocess_labels)
-    xray_dataset_validation = XRayDataset2(pathlib.Path.cwd() / "poly" / "validation",
-                               data_processing.preprocess_inputs,
-                               data_processing.preprocess_labels)
-    
+                              
     train_dataloader = DataLoader(xray_dataset_training,
                                   batch_size=args.batch_size,
                                   shuffle=True,
                                   num_workers=8,
                                   worker_init_fn=worker_seed.seed_worker)
                                   # generator=g,)
-    val_dataloader = DataLoader(
-      xray_dataset_validation, batch_size=1, shuffle=False,
-      num_workers=8,
-    )
+    val_dataloader = DataLoader(xray_dataset_validation, batch_size=1, shuffle=False)
 
     model = UNet(loss=loss, lr=args.lr)
     if args.pretrained:
@@ -70,14 +68,14 @@ if __name__ == "__main__":
       )
       model.load_state_dict(state_dict)
       print("Loaded!")
-
+    
     checkpoint_callback = ModelCheckpoint(dirpath="./checkpoints/" + EXPT_NAME + "/",
                                           save_top_k=1,
                                           monitor="dice_coeff",
                                           mode="max")
 
     trainer = L.Trainer(logger=logger,
-                    callbacks=[TQDMProgressBar(refresh_rate=1), checkpoint_callback],
+                    callbacks=[TQDMProgressBar(refresh_rate=10), checkpoint_callback],
                     max_epochs=args.max_epochs,
                     log_every_n_steps=1)
     trainer.fit(model,
