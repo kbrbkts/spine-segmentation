@@ -47,9 +47,9 @@ if __name__ == "__main__":
 
     logger = TensorBoardLogger(LOGS_DIR, name=EXPT_NAME)
 
-    xray_dataset_training = RandomizedTransformXRayDataset(pathlib.Path.cwd() / "poly")
+    xray_dataset_training = RandomizedTransformXRayDataset(pathlib.Path.cwd() / "centercropped")
                            
-    xray_dataset_validation = XRayDataset(pathlib.Path.cwd() / "poly" / "validation",
+    xray_dataset_validation = XRayDataset(pathlib.Path.cwd() / "centercropped" / "validation",
                                data_processing.preprocess_inputs,
                                data_processing.preprocess_labels)
                               
