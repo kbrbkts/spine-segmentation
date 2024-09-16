@@ -9,6 +9,7 @@ import torchvision
 from data_processing import postprocess_during_training
 import loss
 import metrics
+import metric_AUPRC
 
 
 class UNet(L.LightningModule):
@@ -54,6 +55,8 @@ class UNet(L.LightningModule):
         self.loss = loss
 
         self.validation_metric = metrics.DiceCoefficient()
+
+        self.auc_metric = metric_AUPRC.AUPRC()
 
         
 
@@ -141,6 +144,8 @@ class UNet(L.LightningModule):
         dice_loss, BCE, loss_value = self.loss.forward(x_hat, y)
 
         validation_metric_value = self.validation_metric.forward(x_hat, y)
+
+        auc_metric_value = self.auc_metric.forward(x_hat, y)
         
         self.log("BCE", BCE)
         self.log("dice_loss", dice_loss)
@@ -149,6 +154,9 @@ class UNet(L.LightningModule):
                  validation_metric_value,
                  on_epoch=True,
                  prog_bar = True)
+
+        self.log("AUC",
+                 auc_metric_value)
         
         # display only one image in tensorboard
         sample_imgs = x[:1]

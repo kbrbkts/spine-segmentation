@@ -54,7 +54,8 @@ def preprocess_labels(img: torch.tensor):
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
         # transforms.Lambda(lambda x: transforms.functional.dilate(x, kernel_size=20)),
         transforms.Grayscale(num_output_channels=1),
-        transforms.ToTensor()
+        transforms.ToTensor(),
+        transforms.Lambda(lambda image_tensor : torch.where(image_tensor >= 0.5, 1., 0.))
     ])
     return transform(img)
 

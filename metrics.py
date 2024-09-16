@@ -13,8 +13,11 @@ class DiceCoefficient(nn.Module):
         y_pred = y_pred.contiguous().view(y_pred.shape[0], -1)
         y_true = y_true.contiguous().view(y_true.shape[0], -1)
 
-        num = 2.*torch.sum(torch.mul(y_pred, y_true), dim=1)
-        den = torch.sum(y_pred.pow(1) + y_true.pow(1), dim=1)
+        y_true_binary = torch.where(y_true >= 0.5, 1., 0.)
+        y_pred_binary = torch.where(y_pred >= 0.5, 1., 0.)
+
+        num = 2.*torch.sum(torch.mul(y_pred_binary, y_true_binary), dim=1)
+        den = torch.sum(y_pred_binary.pow(1) + y_true_binary.pow(1), dim=1)
 
         loss = num / den
 
