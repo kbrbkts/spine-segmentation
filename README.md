@@ -13,7 +13,7 @@
 - YOLO_vs_Centercropped_RMSE.ipynb: RMSE of the internal spinal lines estimated on the images predicted by the U-Net model trained on the centercropped images.
 - Yolo_vs_Yolo_Aug.ipynb: comparison between the U-Net models trained on augmented and non-augmented training datasets.
 - yolov8-train.ipynb: train the yolov8 model with a custom dataset.
-- yolov8_predict: run prediction with the checkpoint "best.pt"
+- yolov8_predict: run prediction with the checkpoint "ckp_yolo.pt"
 
 # Training
 Run the command in 
@@ -22,7 +22,7 @@ Run the command in
 or https://colab.research.google.com/drive/1oWYwwA9b5whmZAai9m7ggsOjUWWGK6nR?usp=share_link. 
 
 Requirements:
-- use Mateusz Buda's ckp from the checkpoints folder instead of "--pretrained"
+- use Mateusz Buda's ckp from the checkpoints folder(in the NAS) instead of "--pretrained"
 - change the path to dataset on which training will be run
 - make sure the following .py files are downloaded:
   - data_loading.py
