@@ -109,7 +109,7 @@ yolov8-predict.ipynb
 Untitled.ipynb
 pprocess-labels.ipynb
 randomcrop.ipynb
-*.txt
+
 test_pipeline.ipynb
 CC
 YOLO
@@ -134,4 +134,6 @@ iou.ipynb
 Model_comparison_RMSE.ipynb
 Centercroppped_vs_Centercropped_Aug.ipynb
 checkpoints
+*.txt
+! requirements.txt
 
