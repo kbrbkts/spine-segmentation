@@ -9,7 +9,6 @@ import torchvision
 from data_processing import postprocess_during_training
 import loss
 import metrics
-import metric_AUPRC
 
 
 class UNet(L.LightningModule):
@@ -56,7 +55,7 @@ class UNet(L.LightningModule):
 
         self.validation_metric = metrics.DiceCoefficient()
 
-        self.auc_metric = metric_AUPRC.AUPRC()
+
 
         
 

@@ -22,7 +22,7 @@ def add_margin(pil_img, top, right, bottom, left, color):
     new_width = width + right + left
     new_height = height + top + bottom
     result = Image.new(pil_img.mode, (new_width, new_height), color)
-    result.paste(pil_img, (left, top))
+    result.paste(pil_img, (left, bottom))
     return result
 
 
@@ -123,10 +123,24 @@ def post_process_predictions(source, prediction, data):
     contours, hierarchy = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_TC89_L1 )
 
 
-    min_px = 2000
+    s=[]
+    for cn in contours:
+        s.append(cv2.contourArea(cn))
+        
+    median = np.median(s)
+
+    abs_dev =[]
+    for x in s:
+        ad = abs(x - median) 
+        abs_dev.append(ad)
+        
+    mad = np.median(abs_dev)
+    
+
+
     contours2 = []
     for cnt in contours:
-      if cv2.contourArea(cnt) > min_px:
+      if cv2.contourArea(cnt) >= mad:
           contours2.append(cnt)
 
 
@@ -153,7 +167,7 @@ def post_process_predictions(source, prediction, data):
 
     
     
-    tck,u = interpolate.splprep(data, s=0)
+    tck,u = interpolate.splprep(data, s=100, k=3)
     
     unew = np.arange(0, 1.01, 0.001)
     
