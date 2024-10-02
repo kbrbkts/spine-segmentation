@@ -2,7 +2,7 @@
 
 # Versions
 
-- Python: 3.
+- Python: 3.11.7
 - The rest can be found in requirements.txt
 
 # Notebooks
