@@ -104,8 +104,7 @@ testset.ipynb
 testvsgroundtruth.ipynb
 unet_ROP.py
 yolov8n.pt
-yolov8-train.ipynb
-yolov8-predict.ipynb
+
 Untitled.ipynb
 pprocess-labels.ipynb
 randomcrop.ipynb
@@ -137,3 +136,4 @@ checkpoints
 *.txt
 ! requirements.txt
 try
+original_images
