@@ -134,6 +134,6 @@ Model_comparison_RMSE.ipynb
 Centercroppped_vs_Centercropped_Aug.ipynb
 checkpoints
 *.txt
-! requirements.txt
+!requirements.txt
 try
 original_images
