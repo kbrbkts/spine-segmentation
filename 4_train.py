@@ -27,14 +27,16 @@ if __name__ == "__main__":
     parser.add_argument("--loss", type=str, default="Loss", help="The loss function.")
     parser.add_argument('--pretrained', action='store_true')
     
-    
+    data_path = pathlib.Path.cwd() / ".." / "mscksData" / "cc_no_aug" #TODO
+    labels_path = pathlib.Path.cwd() / "mscksData" / "cc_no_aug" / "validation" #TODO
+    checkpoint_path = "../mscksData/checkpoints/ckp_yolo_no_aug_unet.ckpt"
+
     args = parser.parse_args()
     
     if args.loss == "BCE":
         loss = loss.BCE()
     else:
         loss = loss.Loss()
-        
         
     # g = torch.Generator()
     # g.manual_seed(0)
@@ -45,10 +47,10 @@ if __name__ == "__main__":
 
     logger = TensorBoardLogger(LOGS_DIR, name=EXPT_NAME)
 
-    xray_dataset_training = XRayDataset(pathlib.Path.cwd() / "poly",
+    xray_dataset_training = XRayDataset(data_path,
                                data_processing.preprocess_inputs,
                                data_processing.preprocess_labels)
-    xray_dataset_validation = XRayDataset(pathlib.Path.cwd() / "poly" / "validation",
+    xray_dataset_validation = XRayDataset(labels_path,
                                data_processing.preprocess_inputs,
                                data_processing.preprocess_labels)
     
@@ -65,9 +67,7 @@ if __name__ == "__main__":
 
     model = UNet(loss=loss, lr=args.lr)
     if args.pretrained:
-      state_dict = torch.load(
-        "/content/drive/MyDrive/thesis/pretrained/unet-e012d006.pt"
-      )
+      state_dict = torch.load(checkpoint_path)
       model.load_state_dict(state_dict)
       print("Loaded!")
 
