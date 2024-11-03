@@ -1,11 +1,7 @@
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset
 import pathlib
-from torchvision.io import read_image, ImageReadMode
-from torchvision import transforms
+from torchvision.io import read_image
 import posixpath
-from data_processing import alltransforms
-import data_processing
-
 
 
 class XRayDataset(Dataset):
@@ -14,14 +10,12 @@ class XRayDataset(Dataset):
         self.images = []
         self.labels = []
 
-        png_filenames = [str(file_path) for file_path in sorted(data_path.glob("*.jpg"),
-                                                                key = lambda i: (len(posixpath.basename(i)), i)) if file_path.is_file()]
+        png_filenames = [str(file_path) for file_path in sorted(data_path.glob("*.jpg"), key = lambda i: (len(posixpath.basename(i)), i)) if file_path.is_file()]
         self.files = [f for f in png_filenames if 'label' not in f]
 
         self.transform_inputs = transform_inputs
         self.transform_labels = transform_labels
-    
-        
+
     def __len__(self):
         return len(self.files)
 
@@ -33,34 +27,6 @@ class XRayDataset(Dataset):
         
     def get_filename(self, idx):
         return self.files[idx]
-    
-
-
-class RandomizedTransformXRayDataset(Dataset):
-    def __init__(self, data_path: pathlib.Path):
-  
-        self.images = []
-        self.labels = []
-
-        png_filenames = [str(file_path) for file_path in sorted(data_path.glob("*.jpg"),
-                                                                key = lambda i: (len(posixpath.basename(i)), i)) if file_path.is_file()]
-        for png_filename in png_filenames:
-             if "label" in png_filename:
-                 self.labels.append(read_image(png_filename))
-             else:
-                 self.images.append(read_image(png_filename))
-      
-
-
-        
-        
-    def __len__(self):
-        return len(self.images)
-
-    def __getitem__(self, idx):
-        return alltransforms(self.images[idx], self.labels[idx])
-
-
 
 
 class XRayDataset2(Dataset):
@@ -68,13 +34,11 @@ class XRayDataset2(Dataset):
        
         self.images = []
 
-        png_filenames = [str(file_path) for file_path in sorted(data_path.glob("*.jpg"),
-                                                                key = lambda i: (len(posixpath.basename(i)), i)) if file_path.is_file()]
+        png_filenames = [str(file_path) for file_path in sorted(data_path.glob("*.jpg"), key = lambda i: (len(posixpath.basename(i)), i)) if file_path.is_file()]
         self.files = [f for f in png_filenames if 'label' not in f]
 
         self.transform_inputs = transform_inputs
-    
-        
+
     def __len__(self):
         return len(self.files)
 
@@ -85,5 +49,3 @@ class XRayDataset2(Dataset):
         
     def get_filename(self, idx):
         return self.files[idx]
-
-

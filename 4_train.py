@@ -29,7 +29,7 @@ if __name__ == "__main__":
     
     data_path = pathlib.Path.cwd() / ".." / "mscksData" / "cc_no_aug" #TODO
     labels_path = pathlib.Path.cwd() / "mscksData" / "cc_no_aug" / "validation" #TODO
-    checkpoint_path = "../mscksData/checkpoints/ckp_yolo_no_aug_unet.ckpt"
+    checkpoint_path = "../mscksData/checkpoints/ckp_pretrained_unet_mateusz_buda.ckpt"
 
     args = parser.parse_args()
     
@@ -67,7 +67,9 @@ if __name__ == "__main__":
 
     model = UNet(loss=loss, lr=args.lr)
     if args.pretrained:
+      print(checkpoint_path, torch.__version__)
       state_dict = torch.load(checkpoint_path)
+      print(state_dict)
       model.load_state_dict(state_dict)
       print("Loaded!")
 
